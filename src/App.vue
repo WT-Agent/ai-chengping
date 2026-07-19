@@ -355,7 +355,7 @@ const userScores = ref({
   nomad: 5
 });
 
-const aiScores = ref<{ cost: number; wifi: number; weather: number; safety: number; nomad: number; } | null>(null);
+const aiScores = ref<Record<string, number> | null>(null);
 
 const styleOptions = [
   { label: '九巨擘圆桌会 (9大科技巨擘跨时空论战)', value: '九巨擘圆桌会' },
@@ -374,7 +374,7 @@ interface HistoryItem {
   input: string;
   styleLabel: string;
   userScores: { cost: number; wifi: number; weather: number; safety: number; nomad: number; };
-  aiScores: { cost: number; wifi: number; weather: number; safety: number; nomad: number; } | null;
+  aiScores: Record<string, number> | null;
   output: string;
 }
 
