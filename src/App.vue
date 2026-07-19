@@ -1,5 +1,15 @@
 <template>
   <div class="app-container">
+    <!-- 顶部生成成功浮动 Toast -->
+    <transition name="fade">
+      <div v-if="showSuccessToast" class="top-success-toast">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span>城市点评测评报告生成成功！</span>
+      </div>
+    </transition>
+
     <!-- 右上角常驻分享按钮 -->
     <button class="floating-share-btn" @click="showShareGuide = true">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="share-icon">
@@ -12,12 +22,13 @@
       <span>分享</span>
     </button>
 
+    <!-- 顶部 App Header (已移除未登录额度提示栏) -->
     <header>
       <h1>{{ appTitle }}</h1>
       <p>智能 AI 体验引擎 · 数字游民城市互动测评</p>
     </header>
 
-    <!-- 活跃动态 -->
+    <!-- 活跃动态与使用人数轮播 -->
     <UserTicker />
 
     <!-- 核心卡片 / 结果与历史记录展示 -->
@@ -31,6 +42,7 @@
         </button>
       </div>
 
+      <!-- 本地历史记录视图 -->
       <div v-if="showHistory" class="history-view">
         <div class="history-header">
           <span>本地游民测评历史</span>
@@ -50,14 +62,14 @@
             
             <div class="h-card-body">
               <div class="h-card-nomad-title">
-                <span class="h-city-tag">📍 {{ item.city }}</span>
-                <span class="h-score-badge">🚀 Score: {{ getAverageScore(item) }}</span>
+                <span class="h-city-tag">城市: {{ item.city }}</span>
+                <span class="h-score-badge">综合评分: {{ getAverageScore(item) }}</span>
               </div>
 
-              <!-- 迷你指标条 -->
+              <!-- 迷你指标条 (已移除 Emoji) -->
               <div class="h-mini-metrics">
-                <div class="h-mini-item">💰 Cost: {{ item.userScores.cost }}/5</div>
-                <div class="h-mini-item">📶 Wi-Fi: {{ item.userScores.wifi }}/5</div>
+                <div class="h-mini-item">生活成本: {{ item.userScores.cost }}/5</div>
+                <div class="h-mini-item">网络速度: {{ item.userScores.wifi }}/5</div>
               </div>
 
               <p class="h-card-excerpt"><strong>测评报告：</strong>{{ cleanExcerpt(item.output) }}</p>
@@ -89,11 +101,11 @@
           </div>
 
           <div class="selector-group">
-            <label class="selector-label">请滑动给出您的初始评分</label>
+            <label class="selector-label">请滑动评估您对该城市的初始评分 (1-5分)</label>
             <div class="score-sliders">
               <div class="slider-group-item">
                 <div class="slider-header">
-                  <span class="slider-title">💰 生活成本 (Cost)</span>
+                  <span class="slider-title">生活成本 (Cost)</span>
                   <span class="slider-value">{{ userScores.cost }} / 5</span>
                 </div>
                 <input type="range" min="1" max="5" step="1" v-model.number="userScores.cost" class="range-slider" />
@@ -101,7 +113,7 @@
 
               <div class="slider-group-item">
                 <div class="slider-header">
-                  <span class="slider-title">📶 网络状况 (Wi-Fi)</span>
+                  <span class="slider-title">网络速度 (Wi-Fi)</span>
                   <span class="slider-value">{{ userScores.wifi }} / 5</span>
                 </div>
                 <input type="range" min="1" max="5" step="1" v-model.number="userScores.wifi" class="range-slider" />
@@ -109,7 +121,7 @@
 
               <div class="slider-group-item">
                 <div class="slider-header">
-                  <span class="slider-title">☀️ 天气气候 (Weather)</span>
+                  <span class="slider-title">天气气候 (Weather)</span>
                   <span class="slider-value">{{ userScores.weather }} / 5</span>
                 </div>
                 <input type="range" min="1" max="5" step="1" v-model.number="userScores.weather" class="range-slider" />
@@ -117,7 +129,7 @@
 
               <div class="slider-group-item">
                 <div class="slider-header">
-                  <span class="slider-title">🛡️ 安全系数 (Safety)</span>
+                  <span class="slider-title">安全系数 (Safety)</span>
                   <span class="slider-value">{{ userScores.safety }} / 5</span>
                 </div>
                 <input type="range" min="1" max="5" step="1" v-model.number="userScores.safety" class="range-slider" />
@@ -125,7 +137,7 @@
 
               <div class="slider-group-item">
                 <div class="slider-header">
-                  <span class="slider-title">☕ 游民友好 (Friendliness)</span>
+                  <span class="slider-title">游民友好度 (Friendliness)</span>
                   <span class="slider-value">{{ userScores.nomad }} / 5</span>
                 </div>
                 <input type="range" min="1" max="5" step="1" v-model.number="userScores.nomad" class="range-slider" />
@@ -134,15 +146,16 @@
           </div>
 
           <div class="selector-group">
-            <label class="selector-label">输入您的游玩经历或个人印象 (选填)</label>
+            <label class="selector-label">输入您的个人经历或印象 (选填)</label>
             <textarea 
               v-model="userInput" 
-              placeholder="请输入真实的体验感受，AI将结合这些经历和评分给出针对性的测评和AI共识对比（如：物价确实便宜，但咖啡馆插座较少，夜间网速有点卡）..."
+              placeholder="请输入您对该城市的具体感受，例如：古城氛围很棒，咖啡馆遍地，但夏天的天气有点闷热..."
+              rows="4"
             ></textarea>
           </div>
 
           <div class="selector-group">
-            <label class="selector-label">选择测评流派与视角</label>
+            <label class="selector-label">选择点评维度与视角流派</label>
             <select v-model="activeStyle" class="style-select">
               <option 
                 v-for="style in styleOptions" 
@@ -156,79 +169,121 @@
 
           <button 
             class="action-btn" 
-            :disabled="!inquiryCity.trim() || loading" 
+            :disabled="loading || !inquiryCity.trim()" 
             @click="handleGenerate"
           >
-            {{ loading ? '测评计算中...' : '提交城市测评' }}
+            {{ loading ? '城市数据精算中...' : '开始一键生成城市点评' }}
           </button>
+
+          <!-- 异常提示 -->
+          <div v-if="errorMsg" class="error-banner">
+            {{ errorMsg }}
+          </div>
         </div>
 
         <!-- 测评结果展现 -->
         <div v-else class="divination-result">
-          <!-- 数据对比看板 -->
-          <div v-if="aiScores" class="comparison-dashboard">
-            <h3 class="dashboard-title">📊 游民数据指标对比 (用户评分 vs AI共识)</h3>
-            <div class="comparison-grid">
-              <div v-for="metric in metricsList" :key="metric.key" class="comparison-row">
-                <div class="metric-info">
-                  <span class="metric-label">{{ metric.icon }} {{ metric.label }}</span>
-                  <span class="metric-scores-text">
-                    用户评分: <strong style="color: var(--primary-color)">{{ userScores[metric.key] }}</strong> | 
-                    AI共识: <strong style="color: var(--accent-color)">{{ aiScores[metric.key] }}</strong>
-                  </span>
+          <!-- 双轨游民数据对比看板 -->
+          <div v-if="aiScores" class="nomad-dashboard">
+            <div class="dashboard-header">
+              <span class="d-title">城市指标数据对比看板</span>
+              <span class="d-sub">用户打分 vs AI 共识</span>
+            </div>
+
+            <div class="nomad-metrics-list">
+              <div class="nomad-metric-item">
+                <div class="m-label-line">
+                  <span class="m-name">生活成本 (Cost)</span>
+                  <span class="m-comp">{{ userScores.cost }}/5 <span class="vs-divider">|</span> AI: {{ aiScores.cost }}/5</span>
                 </div>
-                <div class="comparison-bars">
-                  <!-- 用户评分条 (紫色) -->
-                  <div class="bar-container">
-                    <span class="bar-label">用户</span>
-                    <div class="bar-bg">
-                      <div class="bar-fill user-fill" :style="{ width: userScores[metric.key] * 20 + '%' }"></div>
-                    </div>
-                  </div>
-                  <!-- AI评分条 (青色) -->
-                  <div class="bar-container">
-                    <span class="bar-label">AI</span>
-                    <div class="bar-bg">
-                      <div class="bar-fill ai-fill" :style="{ width: aiScores[metric.key] * 20 + '%' }"></div>
-                    </div>
-                  </div>
+                <div class="m-bar-track">
+                  <div class="m-bar-user" :style="{ width: (userScores.cost * 20) + '%' }"></div>
+                  <div class="m-bar-ai" :style="{ width: (aiScores.cost * 20) + '%' }"></div>
+                </div>
+              </div>
+
+              <div class="nomad-metric-item">
+                <div class="m-label-line">
+                  <span class="m-name">网络速度 (Wi-Fi)</span>
+                  <span class="m-comp">{{ userScores.wifi }}/5 <span class="vs-divider">|</span> AI: {{ aiScores.wifi }}/5</span>
+                </div>
+                <div class="m-bar-track">
+                  <div class="m-bar-user" :style="{ width: (userScores.wifi * 20) + '%' }"></div>
+                  <div class="m-bar-ai" :style="{ width: (aiScores.wifi * 20) + '%' }"></div>
+                </div>
+              </div>
+
+              <div class="nomad-metric-item">
+                <div class="m-label-line">
+                  <span class="m-name">天气气候 (Weather)</span>
+                  <span class="m-comp">{{ userScores.weather }}/5 <span class="vs-divider">|</span> AI: {{ aiScores.weather }}/5</span>
+                </div>
+                <div class="m-bar-track">
+                  <div class="m-bar-user" :style="{ width: (userScores.weather * 20) + '%' }"></div>
+                  <div class="m-bar-ai" :style="{ width: (aiScores.weather * 20) + '%' }"></div>
+                </div>
+              </div>
+
+              <div class="nomad-metric-item">
+                <div class="m-label-line">
+                  <span class="m-name">安全系数 (Safety)</span>
+                  <span class="m-comp">{{ userScores.safety }}/5 <span class="vs-divider">|</span> AI: {{ aiScores.safety }}/5</span>
+                </div>
+                <div class="m-bar-track">
+                  <div class="m-bar-user" :style="{ width: (userScores.safety * 20) + '%' }"></div>
+                  <div class="m-bar-ai" :style="{ width: (aiScores.safety * 20) + '%' }"></div>
+                </div>
+              </div>
+
+              <div class="nomad-metric-item">
+                <div class="m-label-line">
+                  <span class="m-name">游民友好度 (Friendliness)</span>
+                  <span class="m-comp">{{ userScores.nomad }}/5 <span class="vs-divider">|</span> AI: {{ aiScores.nomad }}/5</span>
+                </div>
+                <div class="m-bar-track">
+                  <div class="m-bar-user" :style="{ width: (userScores.nomad * 20) + '%' }"></div>
+                  <div class="m-bar-ai" :style="{ width: (aiScores.nomad * 20) + '%' }"></div>
                 </div>
               </div>
             </div>
           </div>
 
           <div class="result-header">
-            <span class="result-title">📍 {{ inquiryCity }} 测评报告</span>
+            <div class="result-title-group">
+              <span class="result-title">城市点评测评报告</span>
+              <span class="success-badge">生成成功</span>
+            </div>
             <div class="button-actions">
               <button class="icon-btn" @click="copyText">
-                {{ copied ? '已复制' : '复制测评' }}
+                {{ copied ? '已复制' : '复制报告' }}
               </button>
-              <button class="icon-btn" @click="showShareGuide = true">
-                分享朋友圈
+              <button class="icon-btn highlight" @click="showShareCard = true">
+                生成分享卡片
               </button>
-              <button class="icon-btn" @click="resetReview">
+              <button class="icon-btn restart-btn" @click="resetForm">
                 重新测评
               </button>
             </div>
           </div>
 
-          <div class="ai-response-wrapper">
-            <div class="output-content" style="text-align: left;">{{ cleanResponseText(result) }}</div>
+          <!-- 加载中骨架屏 -->
+          <div v-if="loading" class="skeleton">
+            <div class="skeleton-line" style="width: 80%"></div>
+            <div class="skeleton-line" style="width: 95%"></div>
+            <div class="skeleton-line" style="width: 60%"></div>
+            <div class="skeleton-line" style="width: 75%"></div>
           </div>
-        </div>
 
-        <!-- 加载状态 -->
-        <div v-if="loading" class="ai-loading">
-          <div class="spinner"></div>
-          <p>大模型正在综合您的打分与全球游民数据库，精算共识得分并撰写深度报告...</p>
-        </div>
-
-        <!-- 异常提示 -->
-        <div v-if="errorMsg" style="color: var(--accent-color); font-size: 0.85rem; text-align: center; margin-top: 0.5rem;">
-          {{ errorMsg }}
+          <!-- 渲染回复 -->
+          <div v-else-if="result" class="output-content">
+            {{ displayResultText }}
+          </div>
         </div>
       </div>
     </main>
+
+    <!-- 演示案例区组件 (模块三：30 条城市点评精选案例展示) -->
+    <DemoShowcase @use-sample="handleUseSample" />
 
     <!-- 底部隐私与服务条款链接 -->
     <footer class="footer-links">
@@ -242,8 +297,8 @@
       <div class="modal-content">
         <h3>Privacy Policy</h3>
         <div class="modal-text-content modal-scroll-area">
-          <p>我们非常重视您的隐私。您在本应用中输入的所有城市名称、游玩经历评分与感受均仅用于实时大模型分析，我们不会在服务器端进行永久性存储。</p>
-          <p>为了保存您的历史测评卡片并记录免费试用次数，本应用会使用浏览器本地存储（localStorage）保存相关历史数据。</p>
+          <p>我们非常重视您的隐私。您在本应用中输入的城市名称与评价仅用于实时大模型城市点评生成，我们不会在服务器端进行永久存储或记录。</p>
+          <p>为了记录您的测评历史与免费额度，本应用会在您的浏览器本地（localStorage）保存相关数据。</p>
         </div>
         <button class="modal-btn" @click="showPrivacy = false">关闭</button>
       </div>
@@ -254,48 +309,56 @@
       <div class="modal-content">
         <h3>Terms of Service</h3>
         <div class="modal-text-content modal-scroll-area">
-          <p>欢迎使用我们的 AI 城市点评与测评服务。使用本应用即代表您同意并承诺遵守当地有关人工智能生成内容的法律法规。</p>
-          <p>测评中包含的各项评分和分析报告均由 AI 模型计算推演产生，仅供数字游民及旅游出行参考、交流使用，不构成任何硬性的落户、投资、购房或专业决策依据。</p>
+          <p>欢迎使用我们的 AI 城市点评微应用。本应用仅提供城市生活体验与旅游避坑参考，点评内容不作为任何投资或定居政策的唯一依据。</p>
         </div>
         <button class="modal-btn" @click="showTerms = false">关闭</button>
       </div>
     </div>
 
-    <!-- 联系我们弹窗 -->
+    <!-- 联系我们弹窗 (自适应高度 + weixin.png & dingtalk.png 展示) -->
     <div v-if="showContact" class="modal-overlay" @click.self="showContact = false">
-      <div class="modal-content" style="max-width: 420px;">
+      <div class="modal-content contact-modal-content">
         <h3>Contact Us</h3>
-        <div class="modal-text-content">
-          <p>如果您在使用过程中遇到任何问题，或有合作意向，可以通过微信或钉钉联系我们：</p>
-          <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
-            <div style="text-align: center;">
-              <img :src="weixinImg" alt="微信二维码" style="width: 130px; height: 130px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);" />
-              <div style="font-size: 0.75rem; margin-top: 0.25rem; color: var(--text-secondary);">微信</div>
+        <div class="modal-text-content contact-card-body">
+          <p>如果您在使用过程中遇到任何问题，或有合作意向，可以通过以下方式联系我们：</p>
+          <div class="contact-qr-container">
+            <div class="contact-qr-card">
+              <img :src="weixinImg" alt="微信联系" class="contact-qr-img" />
+              <span class="contact-qr-label">微信联系</span>
             </div>
-            <div style="text-align: center;">
-              <img :src="dingtalkImg" alt="钉钉二维码" style="width: 130px; height: 130px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);" />
-              <div style="font-size: 0.75rem; margin-top: 0.25rem; color: var(--text-secondary);">钉钉</div>
+            <div class="contact-qr-card">
+              <img :src="dingtalkImg" alt="钉钉交流" class="contact-qr-img" />
+              <span class="contact-qr-label">钉钉交流</span>
             </div>
           </div>
+          <p class="contact-email">反馈邮箱: <span style="color: var(--primary-color);">us@wuxian.xyz</span></p>
         </div>
         <button class="modal-btn" @click="showContact = false">关闭</button>
       </div>
     </div>
 
-    <!-- 裂变拦截弹窗 -->
+    <!-- 裂变拦截弹窗 (模块四：裂变机制) -->
     <FissionModal 
       :visible="showFission" 
       :wechat-id="wechatId"
       @unlocked="handleUnlocked"
     />
 
-    <!-- 分享引导浮层 -->
+    <!-- 分享卡片弹窗 (模块二扩展) -->
+    <ShareCardModal
+      :visible="showShareCard"
+      :content="displayResultText"
+      :wechat-id="wechatId"
+      @close="showShareCard = false"
+    />
+
+    <!-- 微信 H5 分享引导浮层 -->
     <div v-if="showShareGuide" class="share-guide-overlay" @click="handleShareClose">
       <div class="share-guide-arrow">↗</div>
       <div class="share-guide-content">
         <p>点击右上角菜单 <strong>•••</strong></p>
         <p>选择 <strong>「分享到朋友圈」</strong></p>
-        <p class="share-guide-sub">让好友一起探索全球城市的游民宜居度</p>
+        <p class="share-guide-sub">分享这款高效率的 AI 智能微应用</p>
       </div>
     </div>
   </div>
@@ -305,54 +368,49 @@
 import { ref, computed, onMounted } from 'vue';
 import UserTicker from './components/UserTicker.vue';
 import FissionModal from './components/FissionModal.vue';
+import DemoShowcase from './components/DemoShowcase.vue';
+import ShareCardModal from './components/ShareCardModal.vue';
 import appConfig from './config.json';
 import weixinImg from '../asset/weixin.png';
 import dingtalkImg from '../asset/dingtalk.png';
 
-// 读取动态配置
 const appTitle = ref(appConfig.title || '网腾无限AI 城市点评');
 const wechatId = ref(appConfig.wechatId || 'ai_wuxian_xyz');
 const promptTopic = ref(appConfig.promptTopic || '');
 
-const inquiryCity = ref('');
+const inquiryCity = ref('清迈');
 const userInput = ref('');
 const loading = ref(false);
 const errorMsg = ref('');
 const result = ref('');
 const copied = ref(false);
+const showSuccessToast = ref(false);
 const showFission = ref(false);
 const showPrivacy = ref(false);
 const showTerms = ref(false);
 const showContact = ref(false);
 const showShareGuide = ref(false);
+const showShareCard = ref(false);
 
 const userScores = ref({
-  cost: 3,
-  wifi: 3,
-  weather: 3,
-  safety: 3,
-  nomad: 3
+  cost: 4,
+  wifi: 4,
+  weather: 4,
+  safety: 4,
+  nomad: 5
 });
 
 const aiScores = ref<{ cost: number; wifi: number; weather: number; safety: number; nomad: number; } | null>(null);
 
 const styleOptions = [
-  { label: '九巨擘圆桌会', value: '九巨擘圆桌会流派：马斯克、比尔盖茨、扎克伯格、贝索斯、乔布斯、柏拉图、爱因斯坦、特斯拉、秦始皇共9人针对该城市展开激烈论辩。' },
-  { label: '赛博朋克游记', value: '赛博朋克流派：把城市重构为高科技低生活的近未来霓虹科幻境。' },
-  { label: '毒舌避坑指南', value: '毒舌避坑流派：撕开滤镜，辛辣幽默，爆笑吐槽槽点。' },
-  { label: '市井烟火寻味', value: '市井烟火流派：文艺温暖，侧重街巷美食和老街生活温度。' },
-  { label: '游民宜居测评', value: '游民宜居流派：硬核对比咖啡馆、联合办公、签证、总体性价比及治安。' }
+  { label: '九巨擘圆桌会 (9大科技巨擘跨时空论战)', value: '九巨擘圆桌会' },
+  { label: '赛博朋克游记 (近未来霓虹高科技视角)', value: '赛博朋克游记' },
+  { label: '毒舌避坑指南 (辛辣爆笑撕开网红滤镜)', value: '毒舌避坑指南' },
+  { label: '市井烟火寻味 (深入街巷感受人间风味)', value: '市井烟火寻味' },
+  { label: '游民宜居测评 (专业数字游民性价比硬核打分)', value: '游民宜居测评' }
 ];
 
 const activeStyle = ref(styleOptions[0].value);
-
-const metricsList = [
-  { key: 'cost', label: '生活成本 (Cost)', icon: '💰' },
-  { key: 'wifi', label: '网络速度 (Wi-Fi)', icon: '📶' },
-  { key: 'weather', label: '天气气候 (Weather)', icon: '☀️' },
-  { key: 'safety', label: '安全系数 (Safety)', icon: '🛡' },
-  { key: 'nomad', label: '游民友好 (Friendliness)', icon: '☕' }
-] as const;
 
 interface HistoryItem {
   id: string;
@@ -383,7 +441,7 @@ const saveHistory = () => {
 
 const addHistoryRecord = () => {
   const matched = styleOptions.find(o => o.value === activeStyle.value);
-  const styleLabel = matched ? matched.label : '测评流派';
+  const styleLabel = matched ? matched.label : '点评视角';
 
   const newItem: HistoryItem = {
     id: Date.now().toString(),
@@ -405,7 +463,7 @@ const deleteHistoryRecord = (id: string) => {
 };
 
 const clearAllHistory = () => {
-  if (confirm('确认清空所有历史测评记录吗？此操作不可恢复。')) {
+  if (confirm('确认清空所有历史城市测评记录吗？此操作不可恢复。')) {
     historyList.value = [];
     saveHistory();
   }
@@ -426,12 +484,6 @@ const getAverageScore = (item: HistoryItem) => {
   return avg.toFixed(1);
 };
 
-const cleanExcerpt = (text: string) => {
-  const cleaned = cleanResponseText(text);
-  return cleaned.length > 80 ? cleaned.slice(0, 80) + '...' : cleaned;
-};
-
-// 从大模型返回的回复中提取 AI 判定评分
 const parseAIScores = (text: string) => {
   const match = text.match(/\[AI_SCORES\](.*?)\[\/AI_SCORES\]/);
   if (match) {
@@ -455,7 +507,16 @@ const parseAIScores = (text: string) => {
 };
 
 const cleanResponseText = (text: string) => {
-  return text.replace(/\[AI_SCORES\].*?\[\/AI_SCORES\]/g, '').trim();
+  return text.replace(/\[AI_SCORES\][\s\S]*?\[\/AI_SCORES\]/gi, '').trim();
+};
+
+const displayResultText = computed(() => {
+  return cleanResponseText(result.value);
+});
+
+const cleanExcerpt = (text: string) => {
+  const cleaned = cleanResponseText(text);
+  return cleaned.length > 80 ? cleaned.slice(0, 80) + '...' : cleaned;
 };
 
 onMounted(() => {
@@ -477,6 +538,13 @@ const apiEndpoint = import.meta.env.DEV
   ? '/api/local/generate'
   : (import.meta.env.VITE_API_ENDPOINT || 'https://api.wuxian.xyz/api/v1/generate');
 
+const triggerSuccessToast = () => {
+  showSuccessToast.value = true;
+  setTimeout(() => {
+    showSuccessToast.value = false;
+  }, 3000);
+};
+
 const handleGenerate = async () => {
   if (isLimitReached.value) {
     showFission.value = true;
@@ -489,14 +557,17 @@ const handleGenerate = async () => {
   aiScores.value = null;
 
   try {
+    const fullPrompt = `【目标城市】：${inquiryCity.value}。${userInput.value.trim() ? '个人经历与印象：' + userInput.value : ''}\n【用户打分】：生活成本:${userScores.value.cost}, 网速:${userScores.value.wifi}, 天气:${userScores.value.weather}, 安全:${userScores.value.safety}, 游民友好:${userScores.value.nomad}\n【选定流派】：${activeStyle.value}\n${promptTopic.value}`;
+
     const response = await fetch(apiEndpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
+      credentials: 'include',
       body: JSON.stringify({
         taskType: 'text',
-        prompt: `起卦主题：${promptTopic.value}。要求点评的城市名称：${inquiryCity.value}。用户初始评分：生活成本 ${userScores.value.cost}分，网速 ${userScores.value.wifi}分，天气 ${userScores.value.weather}分，安全 ${userScores.value.safety}分，游民友好度 ${userScores.value.nomad}分。用户补充经历感受：${userInput.value}。流派倾向：${activeStyle.value}`,
+        prompt: fullPrompt,
         style: activeStyle.value
       })
     });
@@ -506,20 +577,10 @@ const handleGenerate = async () => {
       errorMsg.value = data.error;
     } else {
       result.value = data.result;
-      
-      // 解析 AI 判定评分并落盘
-      const parsed = parseAIScores(data.result);
-      if (parsed) {
-        aiScores.value = parsed;
-      } else {
-        // 如果AI没输出，则默认使用用户打分
-        aiScores.value = { ...userScores.value };
-      }
-
-      // 自动存储历史
+      aiScores.value = parseAIScores(data.result);
       addHistoryRecord();
+      triggerSuccessToast();
       
-      // 累加免费次数
       const currentUses = parseInt(localStorage.getItem('free_uses') || '0', 10);
       localStorage.setItem('free_uses', (currentUses + 1).toString());
     }
@@ -530,24 +591,25 @@ const handleGenerate = async () => {
   }
 };
 
+const resetForm = () => {
+  result.value = '';
+  aiScores.value = null;
+};
+
+const handleUseSample = (sampleCity: string) => {
+  inquiryCity.value = sampleCity;
+  showHistory.value = false;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
 const handleUnlocked = () => {
   showFission.value = false;
   handleGenerate();
 };
 
-const resetReview = () => {
-  userInput.value = '';
-  inquiryCity.value = '';
-  result.value = '';
-  aiScores.value = null;
-  errorMsg.value = '';
-  userScores.value = { cost: 3, wifi: 3, weather: 3, safety: 3, nomad: 3 };
-};
-
 const copyText = async () => {
   try {
-    const cleanedText = cleanResponseText(result.value);
-    await navigator.clipboard.writeText(cleanedText);
+    await navigator.clipboard.writeText(displayResultText.value);
     copied.value = true;
     setTimeout(() => {
       copied.value = false;
@@ -557,462 +619,3 @@ const copyText = async () => {
   }
 };
 </script>
-
-<style scoped>
-.city-text-input {
-  width: 100%;
-  padding: 0.75rem 1rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 0.9rem;
-  outline: none;
-  transition: all 0.3s ease;
-}
-
-.city-text-input:focus {
-  border-color: var(--primary-color);
-  box-shadow: 0 0 10px rgba(168, 85, 247, 0.2);
-}
-
-/* 评分滑块 */
-.score-sliders {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1.25rem;
-  margin-bottom: 0.5rem;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.04);
-  padding: 1.25rem;
-  border-radius: 12px;
-}
-
-.slider-group-item {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  text-align: left;
-}
-
-.slider-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-}
-
-.slider-title {
-  font-weight: 500;
-}
-
-.slider-value {
-  color: var(--primary-color);
-  font-weight: bold;
-}
-
-.range-slider {
-  -webkit-appearance: none;
-  width: 100%;
-  height: 6px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.1);
-  outline: none;
-  cursor: pointer;
-  transition: background 0.3s;
-}
-
-.range-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--primary-color);
-  cursor: pointer;
-  box-shadow: 0 0 10px rgba(168, 85, 247, 0.5);
-  transition: transform 0.1s ease;
-}
-
-.range-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.2);
-}
-
-/* 对比看板 */
-.comparison-dashboard {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 12px;
-  padding: 1.25rem;
-  margin-bottom: 1.5rem;
-  text-align: left;
-}
-
-.dashboard-title {
-  font-size: 0.95rem;
-  margin-top: 0;
-  margin-bottom: 1.25rem;
-  color: var(--text-primary);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  padding-bottom: 0.5rem;
-}
-
-.comparison-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.comparison-row {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.metric-info {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-
-.metric-label {
-  color: var(--text-primary);
-}
-
-.metric-scores-text {
-  color: var(--text-secondary);
-}
-
-.comparison-bars {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.bar-container {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.bar-label {
-  font-size: 0.7rem;
-  color: var(--text-secondary);
-  width: 25px;
-}
-
-.bar-bg {
-  flex: 1;
-  height: 8px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-.bar-fill {
-  height: 100%;
-  border-radius: 4px;
-  transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.user-fill {
-  background: linear-gradient(90deg, #a855f7 0%, #d946ef 100%);
-  box-shadow: 0 0 8px rgba(168, 85, 247, 0.4);
-}
-
-.ai-fill {
-  background: linear-gradient(90deg, #06b6d4 0%, #3b82f6 100%);
-  box-shadow: 0 0 8px rgba(6, 182, 212, 0.4);
-}
-
-/* 历史卡片定制：Nomad Style */
-.h-card-nomad-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.5rem;
-}
-
-.h-city-tag {
-  font-size: 1.1rem;
-  font-weight: bold;
-  color: var(--text-primary);
-}
-
-.h-score-badge {
-  background: rgba(16, 185, 129, 0.15);
-  color: #10b981;
-  padding: 0.2rem 0.5rem;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  font-weight: bold;
-}
-
-.h-mini-metrics {
-  display: flex;
-  gap: 0.75rem;
-  margin-bottom: 0.5rem;
-}
-
-.h-mini-item {
-  font-size: 0.75rem;
-  color: var(--text-secondary);
-  background: rgba(255, 255, 255, 0.04);
-  padding: 0.15rem 0.4rem;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.04);
-}
-
-/* 分享样式与浮层 */
-.share-guide-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(17, 14, 36, 0.9);
-  z-index: 1000;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  padding: 2rem;
-  box-sizing: border-box;
-  color: #fff;
-  cursor: pointer;
-}
-
-.share-guide-arrow {
-  font-size: 3rem;
-  color: var(--primary-color);
-  animation: bounce 1s infinite alternate;
-  margin-right: 1.5rem;
-}
-
-.share-guide-content {
-  text-align: center;
-  width: 100%;
-  margin-top: 2rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.share-guide-content p {
-  font-size: 1.2rem;
-  margin: 0;
-}
-
-.share-guide-sub {
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  margin-top: 1rem !important;
-}
-
-@keyframes bounce {
-  from { transform: translateY(0); }
-  to { transform: translateY(-10px); }
-}
-
-/* 右上角常驻分享按钮 */
-.floating-share-btn {
-  position: fixed;
-  top: 1rem;
-  right: 1rem;
-  z-index: 99;
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.5rem 0.8rem;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 20px;
-  color: var(--text-primary);
-  font-size: 0.8rem;
-  font-weight: 500;
-  cursor: pointer;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  transition: all 0.2s ease;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-
-.floating-share-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: var(--primary-color);
-  box-shadow: 0 4px 16px rgba(168, 85, 247, 0.2);
-}
-
-.share-icon {
-  width: 14px;
-  height: 14px;
-}
-
-/* 历史记录选项卡 */
-.card-tabs {
-  display: flex;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  margin-bottom: 1.25rem;
-  gap: 0.5rem;
-}
-
-.tab-btn {
-  background: none;
-  border: none;
-  padding: 0.5rem 1rem;
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-  font-weight: bold;
-  cursor: pointer;
-  border-bottom: 2px solid transparent;
-  transition: all 0.2s ease;
-}
-
-.tab-btn:hover {
-  color: var(--text-primary);
-}
-
-.tab-btn.active {
-  color: var(--primary-color);
-  border-bottom-color: var(--primary-color);
-}
-
-/* 历史卡片网格 */
-.history-view {
-  text-align: left;
-}
-
-.history-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-}
-
-.clear-all-btn {
-  background: none;
-  border: none;
-  color: var(--accent-color);
-  font-size: 0.8rem;
-  cursor: pointer;
-  transition: opacity 0.2s ease;
-}
-
-.clear-all-btn:hover {
-  opacity: 0.8;
-}
-
-.empty-state {
-  text-align: center;
-  padding: 3rem 1rem;
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-}
-
-.history-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 1rem;
-}
-
-.history-card {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 10px;
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  transition: all 0.3s ease;
-}
-
-.history-card:hover {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(168, 85, 247, 0.2);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-}
-
-.h-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.75rem;
-}
-
-.h-card-style {
-  background: rgba(168, 85, 247, 0.15);
-  color: var(--primary-color);
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
-  font-weight: bold;
-}
-
-.h-card-time {
-  color: var(--text-secondary);
-}
-
-.h-card-body {
-  flex: 1;
-  font-size: 0.85rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.h-card-excerpt {
-  color: var(--text-primary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  margin: 0;
-  white-space: pre-wrap;
-}
-
-.h-card-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-  padding-top: 0.75rem;
-}
-
-.h-action-btn {
-  background: none;
-  border: none;
-  font-size: 0.8rem;
-  font-weight: bold;
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-.load-btn {
-  color: var(--primary-color);
-}
-
-.load-btn:hover {
-  color: var(--primary-hover);
-}
-
-.delete-btn {
-  color: var(--accent-color);
-}
-
-.delete-btn:hover {
-  color: #ef4444;
-}
-
-.nature-pill {
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-  background: rgba(255, 255, 255, 0.05);
-  padding: 0.15rem 0.4rem;
-  border-radius: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-}
-</style>
