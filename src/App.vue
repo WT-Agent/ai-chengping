@@ -101,51 +101,6 @@
           </div>
 
           <div class="selector-group">
-            <label class="selector-label">请滑动评估您对该城市的初始评分 (1-5分)</label>
-            <div class="score-sliders">
-              <div class="slider-group-item">
-                <div class="slider-header">
-                  <span class="slider-title">生活成本 (Cost)</span>
-                  <span class="slider-value">{{ userScores.cost }} / 5</span>
-                </div>
-                <input type="range" min="1" max="5" step="1" v-model.number="userScores.cost" class="range-slider" />
-              </div>
-
-              <div class="slider-group-item">
-                <div class="slider-header">
-                  <span class="slider-title">网络速度 (Wi-Fi)</span>
-                  <span class="slider-value">{{ userScores.wifi }} / 5</span>
-                </div>
-                <input type="range" min="1" max="5" step="1" v-model.number="userScores.wifi" class="range-slider" />
-              </div>
-
-              <div class="slider-group-item">
-                <div class="slider-header">
-                  <span class="slider-title">天气气候 (Weather)</span>
-                  <span class="slider-value">{{ userScores.weather }} / 5</span>
-                </div>
-                <input type="range" min="1" max="5" step="1" v-model.number="userScores.weather" class="range-slider" />
-              </div>
-
-              <div class="slider-group-item">
-                <div class="slider-header">
-                  <span class="slider-title">安全系数 (Safety)</span>
-                  <span class="slider-value">{{ userScores.safety }} / 5</span>
-                </div>
-                <input type="range" min="1" max="5" step="1" v-model.number="userScores.safety" class="range-slider" />
-              </div>
-
-              <div class="slider-group-item">
-                <div class="slider-header">
-                  <span class="slider-title">游民友好度 (Friendliness)</span>
-                  <span class="slider-value">{{ userScores.nomad }} / 5</span>
-                </div>
-                <input type="range" min="1" max="5" step="1" v-model.number="userScores.nomad" class="range-slider" />
-              </div>
-            </div>
-          </div>
-
-          <div class="selector-group">
             <label class="selector-label">输入您的个人经历或印象 (选填)</label>
             <textarea 
               v-model="userInput" 
@@ -557,7 +512,7 @@ const handleGenerate = async () => {
   aiScores.value = null;
 
   try {
-    const fullPrompt = `【目标城市】：${inquiryCity.value}。${userInput.value.trim() ? '个人经历与印象：' + userInput.value : ''}\n【用户打分】：生活成本:${userScores.value.cost}, 网速:${userScores.value.wifi}, 天气:${userScores.value.weather}, 安全:${userScores.value.safety}, 游民友好:${userScores.value.nomad}\n【选定流派】：${activeStyle.value}\n${promptTopic.value}`;
+    const fullPrompt = `【目标城市】：${inquiryCity.value}。${userInput.value.trim() ? '个人经历与印象：' + userInput.value : ''}\n【选定流派】：${activeStyle.value}\n${promptTopic.value}`;
 
     const response = await fetch(apiEndpoint, {
       method: 'POST',
